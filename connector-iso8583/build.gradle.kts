@@ -7,4 +7,5 @@ description = "ISO 8583/jPOS AcquirerConnector implementation: channel pooling +
 dependencies {
     api(project(":connector-spi"))
     implementation(libs.jpos)
+    testImplementation(project(":mock-switch"))
 }
