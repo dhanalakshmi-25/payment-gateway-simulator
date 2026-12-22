@@ -8,6 +8,7 @@ import org.jpos.iso.packager.GenericPackager;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.net.InetSocketAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.util.List;
@@ -47,7 +48,12 @@ public class MockSwitchServer {
     public static MockSwitchServer startOnPort(int port) {
         try {
             ISOPackager packager = loadPackager();
-            ServerSocket serverSocket = new ServerSocket(port);
+            ServerSocket serverSocket = new ServerSocket();
+            // Rebinding to the same port right after a previous listener on it closed can hit
+            // TCP TIME_WAIT (observed as a flaky BindException in CI, not reproduced locally) —
+            // SO_REUSEADDR must be set before bind(), which is why this isn't new ServerSocket(port).
+            serverSocket.setReuseAddress(true);
+            serverSocket.bind(new InetSocketAddress(port));
             MockSwitchServer server = new MockSwitchServer(serverSocket, packager);
             Thread acceptLoop = new Thread(server::acceptConnections, "mock-switch-accept-loop");
             acceptLoop.setDaemon(true);
