@@ -26,16 +26,20 @@ public class MockBankServer {
         this.server = server;
     }
 
-    public static MockBankServer startOnRandomPort() {
+    public static MockBankServer startOnPort(int port) {
         try {
-            HttpServer server = HttpServer.create(new InetSocketAddress("localhost", 0), 0);
+            HttpServer server = HttpServer.create(new InetSocketAddress(port), 0);
             server.setExecutor(Executors.newFixedThreadPool(4));
             server.createContext("/mock-bank/authorize", MockBankServer::handleAuthorize);
             server.start();
             return new MockBankServer(server);
         } catch (IOException e) {
-            throw new IllegalStateException("failed to start mock bank server", e);
+            throw new IllegalStateException("failed to start mock bank server on port " + port, e);
         }
+    }
+
+    public static MockBankServer startOnRandomPort() {
+        return startOnPort(0);
     }
 
     public int port() {
